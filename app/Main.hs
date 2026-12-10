@@ -7,6 +7,7 @@ import Data.Map as M
 import Debug.Trace (trace)
 import Data.String
 import Data.Char (toUpper)
+import Control.Lens
 
 main :: IO ()
 main = do 
@@ -26,18 +27,29 @@ main = do
 data Grid = Grid (Int, Int) (Map (Int, Int) Char)
 instance Show Grid where
   show :: Grid -> String
-  show (Grid (x, y) m) = 
+  show (Grid (x, y) m) = undefined
     where
-        filledList = emptyList
+        filledList = undefined
+        
+
+gridToList :: Grid -> [[Char]]
+gridToList (Grid (x,y) m) = undefined
+    where
         emptyList = replicate y $ replicate x ' '
+
+f :: [[Char]] -> [((Int, Int), Char)] -> [[Char]]
+f gridList (((x, y), c):xs) = f (gridList & element x . element y .~ c) xs
+f gridList [] = gridList
+
+
 
 -- Source - https://stackoverflow.com/a/16075801
 -- Posted by Davorak, modified by community. See post 'Timeline' for change history
 -- Retrieved 2026-12-10, License - CC BY-SA 4.0
 
-> [[1,2,3],[4,5,6]] & element 0 . element 1 .~ 9
-[[1,9,3],[4,5,6]]
-
+heifao :: [[Int]]
+heifao = [[1,2,3],[4,5,6]] & element 0 . element 1 .~ 9
+-- [[1,9,3],[4,5,6]]
 
         -- putStrLn $ intercalate "\n" $ replicate 5 $ intercalate " " $ replicate 5 "c"
 
