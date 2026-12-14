@@ -5,7 +5,8 @@ import qualified Data.Map as M
 import Data.List
 import Control.Lens
 
-data Grid = Grid (Int, Int) (Map (Int, Int) Char)
+data Grid = Grid (Int, Int) GridMap
+type GridMap = Map (Int, Int) Char
 
 empty :: (Int, Int) -> Grid
 empty = (`Grid` M.empty)
@@ -32,16 +33,25 @@ getChar :: Grid -> (Int, Int) -> Maybe Char
 getChar (Grid _ m) coords = M.lookup coords m
 
 
-putRandomChars :: Grid -> String -> StdGen -> Grid
-putRandomChars grid@(Grid (x,y) m) word gen = undefined
+putRandomChars :: Grid -> String -> StdGen -> (Grid, StdGen)
+putRandomChars grid@(Grid xy m) word gen = (Grid xy newGridMap, gen')
     where
+        (newGridMap, gen') = putRandomChars' m word gen keysLeft
         keysLeft = getKeysLeft grid
 
-putRandomChars' :: String -> StdGen -> [(Int, Int)] -> Grid
-putRandomChars' word gen (x:xs) = undefined
-putRandomChars' word gen [] = undefined
+putRandomChars' :: GridMap -> String -> StdGen -> [(Int, Int)] -> (GridMap, StdGen)
+putRandomChars' gridMap word gen (xy:xys) = putRandomChars' (M.insert xy randomChar gridMap) word gen' xys
+    where
+        (randomChar, gen') = getRandomElement gen (nub word)
+putRandomChars' gridMap _ gen [] = (gridMap, gen)
+
+getRandomElement :: StdGen -> [a] -> (a, StdGen)
+getRandomElement gen list = (list !! rand, gen')
+    where
+        n = length list
+        (rand, gen') = randomR (0,(n-1)) gen
 
 getKeysLeft :: Grid -> [(Int, Int)]
-getKeysLeft (Grid (x, y) m) = M.keys $ M.difference allKeys m
+getKeysLeft (Grid (maxX, maxY) m) = M.keys $ M.difference allKeys m
     where
-        allKeys = M.fromList $ map (\i -> (i,'-')) [(j, k) | j <- [0..x-1], k <- [0..y-1]]
+        allKeys = M.fromList [((j, k),' ') | j <- [0..maxX-1], k <- [0..maxY-1]]

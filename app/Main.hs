@@ -12,14 +12,15 @@ import Data.Char (toUpper)
 
 main :: IO ()
 main = do 
-    let word = "paart" -- <- getLine
+    let word = "cow" -- <- getLine
     let wordUpper = Prelude.map toUpper word
     let seed = 82354 :: Int
     let gen = mkStdGen seed :: StdGen
     let gridSize = (10,10) :: (Int, Int)
     let wordAmount = 4 :: Int
     let grid = mkGrid gridSize
-    putStrLn $ show $ fst $ randomPlaceNTimes wordAmount grid wordUpper gen 
+    let (populatedGrid, gen') = randomPlaceNTimes wordAmount grid wordUpper gen 
+    putStrLn $ show $ fst $ G.putRandomChars populatedGrid wordUpper gen'
     
 testGrid :: Grid
 testGrid = Grid (10,10) $ M.fromList [((0,0),'c'), ((4,2),'g')]
@@ -69,7 +70,7 @@ placementChecks :: Grid -> [(Int, Int)] -> Bool
 placementChecks grid coordsList = (isPlacementEmpty grid coordsList) && isPlacementInBounds grid coordsList
 
 generatePlacement :: Grid -> String -> StdGen -> ([(Int, Int, Char)], StdGen)
-generatePlacement grid word gen = trace "boobies" $ (putLettersUsingOffset word coords offset, gen'')
+generatePlacement grid word gen = (putLettersUsingOffset word coords offset, gen'')
     where
         (coords, gen')      = G.getRandomCell grid gen
         (offset, gen'')     = mapFst D.dirToOffset $ D.getRandom gen'
