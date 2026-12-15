@@ -18,7 +18,7 @@ instance Show Grid where
         gridList = toList (replicate y $ replicate x '.') $ M.toList m
 
 toList :: [[Char]] -> [((Int, Int), Char)] -> [[Char]]
-toList gridList (((x, y), c):xs) = toList (gridList & element x . element y .~ c) xs
+toList gridList (((x, y), c):xs) = toList (gridList & element y . element x .~ c) xs
 toList gridList [] = gridList
 
 -- putStrLn $ intercalate "\n" $ replicate 5 $ intercalate " " $ replicate 5 "c"
