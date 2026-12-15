@@ -1,8 +1,11 @@
 # Paart-algorithm
 
 A Haskell project that implements a word search algorithm with only one word repeated filled in with the letters from that word.
-Inspired by: 
-`20,000 Cows! The Almost Impossible Word Search` - Alex Cheddar
+
+## Inspired by
+
+_20,000 Cows! The Almost Impossible Word Search_ - Alex Cheddar
+
 [Amazon](https://amzn.to/47qJeBB) [Waterstones](https://www.waterstones.com/book/20-000-cows/alex-cheddar/9781788405959) [Blackwells](https://blackwells.co.uk/bookshop/product/20000-Cows-by-Alex-Cheddar/9781788405959)
 
 
