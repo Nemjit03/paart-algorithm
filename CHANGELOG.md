@@ -1,4 +1,4 @@
-# Revision history for Haskell-Paart-algoritme
+# Revision history for Paart-algorithm
 
 ## 0.1.0.0 -- YYYY-mm-dd
 
