@@ -14,12 +14,12 @@ import Data.Char (toUpper)
 
 main :: IO ()
 main = do 
-    let word = "cow" -- <- getLine
-    let wordUpper = Prelude.map toUpper word
+    let word = "paart" -- <- getLine      WORD SHOULD NOT BE LESS THAN 3 CHARS
+    let wordUpper = Prelude.map toUpper word 
     let seed = 82354 :: Int
     let gen = mkStdGen seed :: StdGen
-    let gridSize = (10,10) :: (Int, Int)
-    let wordAmount = 4 :: Int
+    let gridSize = (15,15) :: (Int, Int)
+    let wordAmount = 6 :: Int
     let grid = mkGrid gridSize
     let (populatedGrid, ptDirMap, gen') = randomPlaceNTimes wordAmount grid wordUpper gen M.empty
     let filledGrid@(Grid _ m) = fst $ G.putRandomChars populatedGrid wordUpper gen'
