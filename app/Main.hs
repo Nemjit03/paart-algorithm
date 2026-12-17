@@ -5,12 +5,12 @@ import qualified Grid as G
 import Direction (Direction)
 import qualified Direction as D
 import Extra()
-import System.Random 
-import Data.Tuple.HT (mapFst, thd3, fst3)
-import Data.Maybe (isNothing)
-import Data.Map as M
-import Debug.Trace (trace)
-import Data.Char (toUpper)
+import System.Random
+import Data.Tuple.HT
+import Data.Map (Map)
+import qualified Data.Map as M
+import Data.Char
+import ChronologicalBacktracking
 
 main :: IO ()
 main = do 
@@ -24,13 +24,19 @@ main = do
     let (populatedGrid, ptDirMap, gen') = randomPlaceNTimes wordAmount grid wordUpper gen M.empty
     let filledGrid@(Grid _ m) = fst $ G.putRandomChars populatedGrid wordUpper gen'
     let filteredWordsAroundLetters = M.filter id $ hasAnyWordsAroundLetters filledGrid wordUpper $ getFirstLetterKeys wordUpper m
+    let f (_, _, mm) r = M.union mm r
     
-    putStrLn "Hier de per ongelukke woorden:"
-    putStrLn $ show $ M.difference filteredWordsAroundLetters ptDirMap
-    putStrLn "\nHier de geplaatste woorden:"
-    putStrLn $ show ptDirMap
-    putStrLn "\n\n\n\n\n\n\n"
-    putStrLn $ show $ filledGrid
+    putStrLn "getOptionsFromCell"
+    putStrLn $ show $ getOptionsFromCell filledGrid (9,0) wordUpper
+    putStrLn "\n"
+    putStrLn $ show $ Grid gridSize $ foldr f M.empty $ removeImpossibleFromOptions gridSize $ getOptionsFromCell filledGrid (9,4) wordUpper
+
+    -- putStrLn "\n\nHier de per ongelukke woorden:"
+    -- putStrLn $ show $ M.difference filteredWordsAroundLetters ptDirMap
+    -- putStrLn "\nHier de geplaatste woorden:"
+    -- putStrLn $ show ptDirMap
+    -- putStrLn "\n\n\n\n\n\n\n"
+    -- putStrLn $ show $ filledGrid
     -- check if populated grid are the only chars which are a 
 
 type PtDirMap = Map ((Int, Int), Direction) Bool
@@ -40,9 +46,6 @@ testGrid = Grid (10,10) $ M.fromList [((0,0),'c'), ((4,2),'g')]
 
 mkGrid :: (Int, Int) -> Grid
 mkGrid gridSize = Grid gridSize $ M.empty
-
-charIsNothing :: Grid -> (Int, Int) -> Bool
-charIsNothing grid coords = isNothing $ G.getChar grid coords
 
 randomPlaceNTimes :: Int -> Grid -> String -> StdGen -> PtDirMap -> (Grid, PtDirMap, StdGen)
 randomPlaceNTimes n grid word gen ptDirMap | n > 0  = randomPlaceNTimes (n-1) newGrid word gen' ptDirMap'
@@ -62,15 +65,11 @@ placeWord (Grid xy orgM) charList = Grid xy newM
         insertChar (x, y, c) m = M.insert (x, y) c m `M.union` m
         
 getValidPlacement :: Grid -> String -> StdGen -> PtDirMap -> ([(Int, Int, Char)], PtDirMap, StdGen)
-getValidPlacement grid word gen ptDirMap = (coordsChars, union ptDirMap ptDirMap', gen') 
+getValidPlacement grid word gen ptDirMap = (coordsChars, M.union ptDirMap ptDirMap', gen') 
     where
         (coordsChars, ptDirMap', gen') = until p f $ generatePlacement grid word gen 
-        p = placementChecks grid . scrapThirdInTriple . fst3
+        p = G.placementChecks grid . scrapThirdInTriple . fst3
         f = generatePlacement grid word . thd3
-
--- placementchecks mag overlappen dus moet Grid -> Grid -> Bool
-placementChecks :: Grid -> [(Int, Int)] -> Bool
-placementChecks grid coordsList = (isPlacementEmpty grid coordsList) && isPlacementInBounds grid coordsList
 
 generatePlacement :: Grid -> String -> StdGen -> ([(Int, Int, Char)], PtDirMap, StdGen)
 generatePlacement grid word gen = (putLettersUsingOffset word coords (D.toOffset dir), ptdirmap, gen'')
@@ -82,17 +81,6 @@ generatePlacement grid word gen = (putLettersUsingOffset word coords (D.toOffset
 putLettersUsingOffset :: String -> (Int, Int) -> (Int, Int) -> [(Int, Int, Char)]
 putLettersUsingOffset (c:cs) (x, y) offset@(offX, offY) = (x, y, c) : putLettersUsingOffset cs (x+offX, y+offY) offset
 putLettersUsingOffset [] _ _ = []
-
-isPlacementInBounds :: Grid -> [(Int, Int)] -> Bool
-isPlacementInBounds (Grid (gridX, gridY) _) coordsList = maxX < gridX && maxY < gridY && minX >= 0 && minY >= 0
-    where
-        (maxX, maxY) = (maximum xList, maximum yList)
-        (minX, minY) = (minimum xList, minimum yList)
-        (xList, yList) = unzip coordsList
-
-isPlacementEmpty :: Grid -> [(Int, Int)] -> Bool
-isPlacementEmpty grid coordsList = Prelude.foldr f True coordsList
-    where f coords = (&&) $ charIsNothing grid coords
         
 getFirstLetterKeys :: String -> GridMap -> [(Int, Int)]
 getFirstLetterKeys string = M.keys . M.filter (== string !! 0) 

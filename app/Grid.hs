@@ -4,9 +4,17 @@ import System.Random
 import qualified Data.Map as M
 import Data.List
 import Control.Lens
+import Data.Maybe
+import Prelude hiding (getChar)
 
 data Grid = Grid (Int, Int) GridMap
 type GridMap = Map (Int, Int) Char
+
+bounds :: Grid -> (Int, Int)
+bounds (Grid x _) = x
+
+gridMap :: Grid -> GridMap
+gridMap (Grid _ x) = x
 
 empty :: (Int, Int) -> Grid
 empty = (`Grid` M.empty)
@@ -32,6 +40,8 @@ getRandomCell (Grid (maxX, maxY) _) gen = ((randX, randY), gen'')
 getChar :: Grid -> (Int, Int) -> Maybe Char
 getChar (Grid _ m) coords = M.lookup coords m
 
+charIsNothing :: Grid -> (Int, Int) -> Bool
+charIsNothing grid coords = isNothing $ getChar grid coords
 
 putRandomChars :: Grid -> String -> StdGen -> (Grid, StdGen)
 putRandomChars grid@(Grid xy m) word gen = (Grid xy newGridMap, gen')
@@ -55,3 +65,18 @@ getKeysLeft :: Grid -> [(Int, Int)]
 getKeysLeft (Grid (maxX, maxY) m) = M.keys $ M.difference allKeys m
     where
         allKeys = M.fromList [((j, k),' ') | j <- [0..maxX-1], k <- [0..maxY-1]]
+
+-- placementchecks mag overlappen
+placementChecks :: Grid -> [(Int, Int)] -> Bool
+placementChecks grid coordsList = (isPlacementEmpty grid coordsList) && isPlacementInBounds (bounds grid) coordsList
+
+isPlacementInBounds :: (Int, Int) -> [(Int, Int)] -> Bool
+isPlacementInBounds (gridX, gridY) coordsList = maxX < gridX && maxY < gridY && minX >= 0 && minY >= 0
+    where
+        (maxX, maxY) = (maximum xList, maximum yList)
+        (minX, minY) = (minimum xList, minimum yList)
+        (xList, yList) = unzip coordsList
+
+isPlacementEmpty :: Grid -> [(Int, Int)] -> Bool
+isPlacementEmpty grid coordsList = Prelude.foldr f True coordsList
+    where f coords = (&&) $ charIsNothing grid coords
